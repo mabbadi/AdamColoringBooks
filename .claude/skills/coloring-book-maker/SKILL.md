@@ -1,6 +1,6 @@
 ---
 name: coloring-book-maker
-description: Converts family stories, character reference sheets, and children's drawings into print-ready black-and-white coloring book pages plus a full-color monthly cover for Amazon KDP.
+description: Converts family stories, character reference sheets, and children's drawings into print-ready black-and-white coloring book pages (with parent-readable story captions at the bottom) plus a full-color monthly cover for Amazon KDP.
 ---
 
 # Coloring Book & Cover Illustrator Workflow
@@ -18,7 +18,10 @@ When the user asks to illustrate a story or generate a monthly coloring book:
      - **Subtitle:** A short, catchy subtitle based on that month's story content (or use the exact subtitle provided by the user).
    - Run `python .claude/skills/coloring-book-maker/generate_page.py` with `--mode cover`, `--size 1024x1536` (or `1024x1024` if square), and all relevant character + kid drawing paths in `--refs`.
 6. **Generate Black-and-White Interior Coloring Pages (`print_pages/page_01.png`, `page_02.png`, etc.):**
-   - Break `story.txt` into individual page scenes if not already numbered.
+   - Break `story.txt` into individual page scenes if not already numbered. Keep each page's story text to 2–3 short, parent-readable sentences.
    - Match each scene to the corresponding child's drawing in `kid_drawings/`, preserving their exact character shapes, silly proportions, and creative details.
-   - Run `python .claude/skills/coloring-book-maker/generate_page.py` with `--mode page` to produce crisp, bold black ink outlines on a pure solid white background (`#FFFFFF`) with zero gray shading, zero gradients, and large open spaces easy for children to paint or color.
-7. **Quality Check:** Verify that the cover title spelling (**Adam’s Colorful Life**) and subtitle are crisp and accurate, confirm that Adam and his cousins look clearly distinct from one another, and ensure interior pages contain zero gray shading.
+   - Run `python .claude/skills/coloring-book-maker/generate_page.py` with:
+     - `--mode page`
+     - `--caption "<exact story sentences for that page from story.txt>"` so the script prints clean, readable text at the bottom of the page for a parent to read aloud.
+7. **Quality Check:** Verify that the cover title spelling (**Adam’s Colorful Life**) and subtitle are crisp and accurate, confirm that Adam and his cousins look clearly distinct from one another, verify that the story footer text at the bottom of every page is legible and uncropped, and ensure interior illustrations contain zero gray shading.
+8. **Compile Amazon KDP Interior PDF:** After all interior pages pass the quality check, run `python .claude/skills/coloring-book-maker/build_kdp_pdf.py --pages_dir <active_folder>/print_pages --output_pdf <active_folder>/Adams_Colorful_Life_KDP_Interior.pdf` to create the final print-ready PDF.

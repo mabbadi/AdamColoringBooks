@@ -1,15 +1,68 @@
 import argparse
 import base64
+import io
 import os
+import textwrap
 from openai import OpenAI
+from PIL import Image, ImageDraw, ImageFont
+
+def get_storybook_font(size):
+    # Tries common clean rounded/storybook fonts on Mac & Windows, falls back to default
+    font_candidates = [
+        "/System/Library/Fonts/Supplemental/Comic Sans MS.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Rounded Bold.ttf",
+        "/Library/Fonts/Arial.ttf",
+        "C:\\Windows\\Fonts\\comic.ttf",
+        "C:\\Windows\\Fonts\\arial.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    ]
+    for path in font_candidates:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+def add_story_footer(img, caption_text):
+    width, height = img.size
+    footer_height = int(height * 0.16)  # Reserves bottom 16% of page for readable story text
+    canvas = Image.new("RGB", (width, height + footer_height), (255, 255, 255))
+    canvas.paste(img, (0, 0))
+
+    draw = ImageDraw.Draw(canvas)
+    
+    # Draw a subtle thin black divider line between the coloring art and story text
+    line_margin = int(width * 0.08)
+    draw.line(
+        [(line_margin, height + 12), (width - line_margin, height + 12)],
+        fill=(0, 0, 0),
+        width=3
+    )
+
+    font_size = max(24, int(width * 0.032))
+    font = get_storybook_font(font_size)
+
+    # Wrap story text neatly to fit page margins
+    wrapped_lines = textwrap.wrap(caption_text.strip(), width=48)
+    line_spacing = int(font_size * 1.35)
+    total_text_height = len(wrapped_lines) * line_spacing
+    y_text = height + 20 + max(10, (footer_height - 20 - total_text_height) // 2)
+
+    for line in wrapped_lines:
+        bbox = draw.textbbox((0, 0), line, font=font)
+        text_width = bbox[2] - bbox[0]
+        x_text = (width - text_width) // 2
+        draw.text((x_text, y_text), line, fill=(0, 0, 0), font=font)
+        y_text += line_spacing
+
+    return canvas
 
 def main():
     parser = argparse.ArgumentParser(description="Generate KDP coloring book pages and cover from kid sketches.")
     parser.add_argument("--prompt", required=True, help="Scene, characters, and cover title/subtitle description")
     parser.add_argument("--output", required=True, help="Output PNG path")
     parser.add_argument("--mode", default="page", choices=["page", "cover"], help="Interior coloring page or full-color cover")
-    parser.add_argument("--refs", nargs="*", default=[], help="Reference image paths from kid_drawings/")
+    parser.add_argument("--caption", default="", help="Story text from story.txt to print at the bottom of interior pages")
     parser.add_argument("--model", default="gpt-image-2", help="OpenAI image model (gpt-image-1 is retired)")
+    parser.add_argument("--refs", nargs="*", default=[], help="Reference image paths from characters/ and kid_drawings/")
     parser.add_argument("--size", default="1024x1536", choices=["1024x1024", "1024x1536", "1536x1024"], help="Image dimensions")
     args = parser.parse_args()
 
@@ -26,7 +79,7 @@ def main():
         full_prompt = (
             f"{args.prompt}. "
             "Style requirements: Professional children's coloring book interior page, clean bold black ink outlines only, "
-            "pure solid white background, no gray shading, no shadows, no gradients, no color fill, "
+            "pure solid white background, no gray shading, no shadows, no gradients, no color fill, no embedded text, "
             "simple large open areas suitable for children to paint or color, centered composition with generous white border."
         )
 
@@ -54,10 +107,15 @@ def main():
         )
 
     image_bytes = base64.b64decode(result.data[0].b64_json)
-    with open(args.output, "wb") as out_file:
-        out_file.write(image_bytes)
+    img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
 
-    print(f"Saved {args.mode} to: {args.output}")
+    # Add crisp parent-readable story caption at the bottom of interior pages
+    if args.mode == "page" and args.caption.strip():
+        img = add_story_footer(img, args.caption)
+
+    # Save at 300 DPI for Amazon KDP print readiness
+    img.save(args.output, format="PNG", dpi=(300, 300))
+    print(f"Saved {args.mode} (300 DPI) to: {args.output}")
 
 if __name__ == "__main__":
     main()
