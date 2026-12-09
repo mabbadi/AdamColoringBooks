@@ -23,20 +23,6 @@ def get_storybook_font(size):
 
 def add_story_footer(img, caption_text):
     width, height = img.size
-    footer_height = int(height * 0.16)  # Reserves bottom 16% of page for readable story text
-    canvas = Image.new("RGB", (width, height + footer_height), (255, 255, 255))
-    canvas.paste(img, (0, 0))
-
-    draw = ImageDraw.Draw(canvas)
-    
-    # Draw a subtle thin black divider line between the coloring art and story text
-    line_margin = int(width * 0.08)
-    draw.line(
-        [(line_margin, height + 12), (width - line_margin, height + 12)],
-        fill=(0, 0, 0),
-        width=3
-    )
-
     font_size = max(24, int(width * 0.032))
     font = get_storybook_font(font_size)
 
@@ -44,7 +30,24 @@ def add_story_footer(img, caption_text):
     wrapped_lines = textwrap.wrap(caption_text.strip(), width=48)
     line_spacing = int(font_size * 1.35)
     total_text_height = len(wrapped_lines) * line_spacing
-    y_text = height + 20 + max(10, (footer_height - 20 - total_text_height) // 2)
+
+    # Reserve at least 16% of the page, but grow so long captions never get clipped
+    bottom_padding = int(font_size * 1.2)
+    footer_height = max(int(height * 0.18), 30 + total_text_height + bottom_padding)
+    canvas = Image.new("RGB", (width, height + footer_height), (255, 255, 255))
+    canvas.paste(img, (0, 0))
+
+    draw = ImageDraw.Draw(canvas)
+
+    # Draw a subtle thin black divider line between the coloring art and story text
+    line_margin = int(width * 0.08)
+    draw.line(
+        [(line_margin, height + 24), (width - line_margin, height + 24)],  # 24px gap below art
+        fill=(0, 0, 0),
+        width=3
+    )
+
+    y_text = height + 20 + max(10, (footer_height - 20 - bottom_padding - total_text_height) // 2)
 
     for line in wrapped_lines:
         bbox = draw.textbbox((0, 0), line, font=font)
@@ -61,9 +64,11 @@ def main():
     parser.add_argument("--output", required=True, help="Output PNG path")
     parser.add_argument("--mode", default="page", choices=["page", "cover"], help="Interior coloring page or full-color cover")
     parser.add_argument("--caption", default="", help="Story text from story.txt to print at the bottom of interior pages")
-    parser.add_argument("--model", default="gpt-image-2", help="OpenAI image model (gpt-image-1 is retired)")
+    parser.add_argument("--model", default="gpt-image-2", help="OpenAI image model (e.g., gpt-image-2, gpt-image-2.5-flare, gpt-image-2.6-flare)")
+    parser.add_argument("--quality", default="low", choices=["low", "medium", "high"], help="Image quality tier (low=~$0.006, medium=~$0.053, high=~$0.211)")
     parser.add_argument("--refs", nargs="*", default=[], help="Reference image paths from characters/ and kid_drawings/")
     parser.add_argument("--size", default="1024x1536", choices=["1024x1024", "1024x1536", "1536x1024"], help="Image dimensions")
+
     args = parser.parse_args()
 
     client = OpenAI()  # Reads OPENAI_API_KEY from your environment
@@ -93,7 +98,7 @@ def main():
                 image=image_files,
                 prompt=full_prompt,
                 size=args.size,
-                quality="high"
+                quality=args.quality
             )
         finally:
             for f in image_files:
@@ -103,7 +108,7 @@ def main():
             model=args.model,
             prompt=full_prompt,
             size=args.size,
-            quality="high"
+            quality=args.quality
         )
 
     image_bytes = base64.b64decode(result.data[0].b64_json)
