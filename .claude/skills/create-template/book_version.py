@@ -5,7 +5,8 @@ Each book lives in a folder named `book_<N>` at the repo root.
 
 Commands (run from anywhere; paths are resolved from the repo root):
   python book_version.py status        Show the latest version and the folder for the next one.
-  python book_version.py ensure-next   Find book_<latest+1>, creating it if missing; print its path.
+  python book_version.py latest        Print book_<latest> (the newest approved book), or fail if missing.
+  python book_version.py ensure-next  Find book_<latest+1>, creating it if missing; print its path.
   python book_version.py bump          Set Latest_Book_Version to latest+1 (book_<latest+1> must exist).
 """
 import re
@@ -46,6 +47,10 @@ def main():
     if cmd == "status":
         print(f"Latest_Book_Version = {latest} (book_{latest})")
         print(f"Next book folder    = book_{nxt}{'' if folder.is_dir() else ' (not created yet)'}")
+    elif cmd == "latest":
+        if not book_folder(latest).is_dir():
+            sys.exit(f"ERROR: book_{latest} does not exist")
+        print(f"book_{latest}")
     elif cmd == "ensure-next":
         if folder.is_dir():
             print(f"EXISTS book_{nxt}")

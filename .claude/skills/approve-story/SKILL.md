@@ -17,4 +17,4 @@ description: Approves the reviewed draft (story_notes/draft_story.txt) by moving
 
 5. **Raise the version:** run `python .claude/skills/create-template/book_version.py bump`, which sets the root `version.info` to `Latest_Book_Version = <next>`.
 
-6. **Report:** the folder path, the new version number, and the next step: add drawings to `<folder>/kid_drawings/` (named by what they show) if not done yet, then run coloring-book-maker on `<folder>`.
+6. **Report:** the folder path, the new version number, and the next step: add drawings to `<folder>/kid_drawings/` (named by what they show) if not done yet, then run the generate-book skill (it builds the latest approved book, which is now `<folder>`).

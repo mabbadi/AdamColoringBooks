@@ -6,6 +6,21 @@ import textwrap
 from openai import OpenAI
 from PIL import Image, ImageDraw, ImageFont
 
+def load_env_file():
+    # Loads KEY=value lines from the repo-root .env; real environment variables win.
+    env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", ".env")
+    if not os.path.exists(env_path):
+        return
+    with open(env_path, encoding="utf-8-sig") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            value = value.strip().strip('"').strip("'")
+            if value and not os.environ.get(key.strip()):
+                os.environ[key.strip()] = value
+
 def get_storybook_font(size):
     # Tries common clean rounded/storybook fonts on Mac & Windows, falls back to default
     font_candidates = [
@@ -71,7 +86,10 @@ def main():
 
     args = parser.parse_args()
 
-    client = OpenAI()  # Reads OPENAI_API_KEY from your environment
+    load_env_file()
+    if not os.environ.get("OPENAI_API_KEY"):
+        raise SystemExit("OPENAI_API_KEY is not set: add it to the .env file at the repo root.")
+    client = OpenAI()  # Reads OPENAI_API_KEY from the environment / .env
 
     if args.mode == "cover":
         full_prompt = (

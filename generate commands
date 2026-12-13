@@ -1,4 +1,3 @@
-$env:OPENAI_API_KEY="sk-your-key-here"
 claude
 
-Read book_1/story.txt, characters/character_bible.md, and inspect book_1/kid_drawings/. Use my coloring-book-maker skill to generate the full-color cover (book_1/print_pages/cover_front.png), all 5 black-and-white coloring pages with their bottom story captions (page_01.png to page_05.png), and build the final Amazon KDP PDF (book_1/Adams_Colorful_Life_KDP_Interior.pdf)
+/generate-book

@@ -25,7 +25,8 @@ Skills are reusable instructions for Claude Code, stored in `.claude/skills/<nam
 | `/create-template` | Creates the empty folder `book_<latest+1>` for the next book. Optional: approve-story does it too. |
 | `/draft-story` | Reads `story_notes/` and writes `story_notes/draft_story.txt` for you to review. |
 | `/approve-story` | Moves the draft into the next book folder as `story.txt`, archives the notes, and raises `Latest_Book_Version`. |
-| `/coloring-book-maker` | Generates the cover and pages from `story.txt` + `kid_drawings/` + characters, then builds the PDFs. |
+| `/generate-book` | Builds the latest approved book (`book_<Latest_Book_Version>`): cover, one page per story page (any number), and both PDFs. Add e.g. "book 3" or "high quality" to override. |
+| `/coloring-book-maker` | The illustration rules and scripts `/generate-book` uses; you rarely call it directly. |
 
 ## Making a new book
 
@@ -33,11 +34,7 @@ Skills are reusable instructions for Claude Code, stored in `.claude/skills/<nam
 2. `/draft-story` → review and edit `story_notes/draft_story.txt` (or ask Claude for changes).
 3. `/approve-story` → the story lands in e.g. `book_2/story.txt`.
 4. Drop Adam's drawings into that book's `kid_drawings/`. Name them by what they show so they get matched to the right page.
-5. `/coloring-book-maker` on that folder. Image generation needs an OpenAI key first:
-   ```powershell
-   $env:OPENAI_API_KEY="sk-..."
-   claude
-   ```
+5. `/generate-book` → cover, pages and PDFs in that book folder. Image generation needs your OpenAI key in `.env` at the repo root (`OPENAI_API_KEY=sk-...`; copy `.env.example` if `.env` is missing). `.env` is git-ignored, so the key is never committed.
    Pages use `--quality low` (cheap drafts) unless you ask for medium/high for the final print.
 
 ## Requirements
