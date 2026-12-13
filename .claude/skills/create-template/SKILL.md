@@ -22,5 +22,5 @@ Steps:
    - It then prints `NOTES TEMPLATE story_notes/notes.txt` when it placed a notes file (just a few `#` instruction lines; the notes themselves are free-form) in the root `story_notes/` inbox, or `NOTES already present` when that inbox already holds notes, which it leaves untouched.
 2. Do **not** change the root `version.info`; only approve-story raises it.
 3. Tell the user the folder path and remind them of the flow:
-   - Drop the kid's drawings into `<folder>/kid_drawings/`, named by what they show (e.g. `adam pokemon gift.jpg`), so coloring-book-maker can match them to pages.
+   - Drop the kid's drawings into `<folder>/kid_drawings/`, named by what they show (e.g. `adam teddy gift.jpg`), so coloring-book-maker can match them to pages.
    - Write notes about Adam's week in `story_notes/notes.txt` (the root inbox, not inside the book folder), then run the draft-story skill.

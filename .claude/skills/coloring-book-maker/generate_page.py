@@ -124,15 +124,27 @@ def main():
         full_prompt = (
             f"{args.prompt}. "
             "Style requirements: Vibrant, cheerful, professional children's coloring book front cover illustration, "
-            "rich bright colors, warm storybook lighting, charming characters adapted faithfully from the reference drawings, "
-            "bold clean readable children's book title lettering at the top with generous safe margins for print trim."
+            "rich bright colors, warm storybook lighting, charming characters adapted faithfully from the reference drawings. "
+            "ABSOLUTELY NO TEXT, letters, title, words or numbers anywhere in the image: the title is added later by a separate tool. "
+            "Soft, even daylight: no glows, light rays, sparkles, lens flares, halos or glowing outlines on characters or objects. "
+            "Correct anatomy: every person has exactly two arms, hands and legs; every teddy or animal has exactly two ears and two eyes; "
+            "no duplicated body parts or objects. Generic clothing and shoes with no brand logos or brand stripes. "
+            "Layout for print: the background artwork extends fully to all four edges. The top 30% of the image is calm, open "
+            "background (plain sky or a softly painted wall) with no characters, faces or important objects, reserved for the title. "
+            "All characters and key objects fit between 30% and 93% of the image height and stay at least 3% from the left and "
+            "right edges, because the image is cropped at top and bottom to the book's shape."
         )
     else:
         full_prompt = (
             f"{args.prompt}. "
             "Style requirements: Professional children's coloring book interior page, clean bold black ink outlines only, "
             "pure solid white background, no gray shading, no shadows, no gradients, no color fill, no embedded text, "
-            "simple large open areas suitable for children to paint or color, centered composition with generous white border."
+            "simple large open areas suitable for children to paint or color, centered composition with generous white border. "
+            "Made for young children (3-7 years): few, big, simple shapes with thick even outlines; low detail. "
+            "NO solid black or filled areas anywhere: hair, eyebrows, pupils aside from a tiny dot, clothes, shoes, screens and "
+            "objects are all drawn as outlines only, left white inside to be colored (hair = outline plus a few simple strand lines, never filled). "
+            "Keep backgrounds and textures minimal: rugs, carpets, wallpaper, fabrics and furniture are plain or have at most a simple "
+            "border or a few large shapes, never dense intricate patterns, no hatching, no tiny repeated ornaments."
         )
 
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
