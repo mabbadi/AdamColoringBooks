@@ -9,6 +9,14 @@ When the user asks to illustrate a story or generate a monthly coloring book:
 
 1. **Load the Family Character Bible:** Always read `characters/character_bible.md` first so you know every family member's exact **Reference Image** path, relative height, hairstyle, facial features, and signature outfit.
 2. **Read the Story & Kid Drawings:** Read `story.txt` inside the active monthly book folder and inspect all drawings inside `kid_drawings/`.
+   - **Use the file names as hints.** Every drawing's file name (minus the extension) describes its content and tells you where it belongs, e.g. `adam pokemon gift.jpg`, `adam helicopter.jpg`, `adam toy friend.jpg`. Before generating anything, build a short **drawing → page map**:
+     1. Split each file name into keywords (people such as `adam`, `fares`, `omar`, `grandpa`, `dad`; objects, places, activities or events such as `pokemon`, `gift`, `helicopter`, `pool`, `tennis`, `ice cream`).
+     2. Compare those keywords with each page's story text, matching synonyms and related ideas too (`gift` ↔ present / surprise / received; `pool` ↔ swimming / splashing; `toy friend` ↔ favorite toys / plays with toys).
+     3. Assign the drawing to the page whose story best matches (most and most specific keywords; the object/event outweighs a character name, since most drawings include `adam`). A drawing may serve more than one page if it fits several, and a page may use several drawings.
+     4. Confirm the match by looking at the image itself; if the picture clearly contradicts its name, trust the picture.
+   - **Generic names** (e.g. `drawing adam 1.jpg`, `IMG_1234.jpg`) carry no scene hint: place them by what they visually show, or use them as general style/character inspiration (and on the cover) when no page fits.
+   - **Unmatched story pages** (no drawing fits) are illustrated from the story text and character references alone; never force an unrelated drawing onto a page.
+   - Show the drawing → page map to the user (one line per page) before generating, so they can spot a wrong pairing.
 3. **Select Matching Character References:** For each scene (and the cover), identify which family members appear, look up their exact **Reference Image** path in `characters/character_bible.md` (e.g., `characters/adam.png`, `characters/cousin_fares.png`), and pass those paths into `--refs` alongside the relevant drawing(s) from `kid_drawings/`. Only include character images for people actually present in that scene.
 4. **Enforce Anti-Twin Visual Distinction:** Whenever two or more children appear in the same scene, explicitly describe each child's distinct height difference, hairstyle, facial traits (such as glasses or freckles), and unique signature outfit from `characters/character_bible.md` in `--prompt` so they never look like twins.
 5. **Cost & Quality Default:** Always pass `--quality low` by default when running `generate_page.py` to keep API costs minimal (~$0.006/image) unless the user explicitly asks for `--quality medium` or `--quality high` for a final print run.
@@ -20,7 +28,7 @@ When the user asks to illustrate a story or generate a monthly coloring book:
    - Run `python .claude/skills/coloring-book-maker/generate_page.py` with `--mode cover`, `--quality low` (unless overridden by user), `--size 1024x1536` (or `1024x1024` if square), and all relevant character + kid drawing paths in `--refs`.
 7. **Generate Black-and-White Interior Coloring Pages (`print_pages/page_01.png`, `page_02.png`, etc.):**
    - Break `story.txt` into individual page scenes if not already numbered. Keep each page's story text to 2–3 short, parent-readable sentences.
-   - Match each scene to the corresponding child's drawing in `kid_drawings/`, preserving their exact character shapes, silly proportions, and creative details.
+   - Use the drawing → page map from step 2: pass each page's matched drawing(s) from `kid_drawings/` in `--refs`, and in `--prompt` name the drawing and say how to use it as composition inspiration — the arrangement of figures, the key object the file name points to (e.g. the Pokémon gift Adam is receiving), poses, and setting — while preserving the child's character shapes, silly proportions, and creative details. Example: `--prompt "Adam receiving a Pokemon toy as a gift... Use the child's drawing 'adam pokemon gift' as the composition guide: keep the gift box and the Pokemon where the child placed them..."`.
    - Run `python .claude/skills/coloring-book-maker/generate_page.py` with:
      - `--mode page`
      - `--quality low` (unless overridden by user)
