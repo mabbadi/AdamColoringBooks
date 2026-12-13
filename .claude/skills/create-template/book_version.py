@@ -15,7 +15,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 ROOT_VERSION = ROOT / "version.info"
-SUBFOLDERS = ["kid_drawings", "print_pages", "story_notes"]
+SUBFOLDERS = ["kid_drawings", "print_pages"]
+NOTES_DIR = ROOT / "story_notes"
+NOTES_TEMPLATE = """\
+# WRITE YOUR NOTES FOR book_{version} IN THIS FILE.
+# Any format, any language: free text, bullet points, half sentences.
+# Write what Adam did, who he was with, new words, new favorites... anything worth a page.
+# Lines starting with # are ignored. When done, run /draft-story in Claude Code.
+
+"""
 
 
 def latest_version():
@@ -38,6 +46,18 @@ def create_folder(folder):
     (folder / "story.txt").touch()
 
 
+def ensure_notes_template(version):
+    """Put a notes template in the root story_notes/ inbox unless notes are already there."""
+    NOTES_DIR.mkdir(exist_ok=True)
+    existing = [p for p in NOTES_DIR.iterdir()
+                if p.is_file() and p.name not in (".gitkeep", "draft_story.txt") and p.stat().st_size > 0]
+    if existing:
+        return None
+    path = NOTES_DIR / "notes.txt"
+    path.write_text(NOTES_TEMPLATE.format(version=version), encoding="utf-8")
+    return path
+
+
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "status"
     latest = latest_version()
@@ -57,6 +77,8 @@ def main():
         else:
             create_folder(folder)
             print(f"CREATED book_{nxt}")
+        notes = ensure_notes_template(nxt)
+        print(f"NOTES TEMPLATE story_notes/{notes.name}" if notes else "NOTES already present in story_notes/")
     elif cmd == "bump":
         if not folder.is_dir():
             sys.exit(f"ERROR: book_{nxt} does not exist; run ensure-next first")

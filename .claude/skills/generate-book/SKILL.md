@@ -14,14 +14,15 @@ description: Generates the whole coloring book for the latest approved book (boo
 
 3. **Count the pages:** the number of `Page <n>:` blocks in `story.txt` is the page count P. Any number is fine. If the story has no `Page` markers, split it into scenes of 2–3 sentences as coloring-book-maker describes, and tell the user how many pages that gave.
 
-4. **Before generating, show the user the plan:** the folder, P, the quality, the subtitle, and the drawing → page map (coloring-book-maker step 2). If `<book>/print_pages/` already has images, say they will be overwritten.
+4. **Before generating, show the user the plan:** the folder, P, the quality, the subtitle, the drawing → page map (coloring-book-maker step 2), and where each kid's artwork (files named with `drawing` etc.) will be placed inside the pictures, e.g. "Fares's world-peace drawing → framed on the wall, page 8". If `<book>/print_pages/` already has images, say they will be **kept** (reused at no cost via `--skip-existing`) and only missing pages generated, unless the user asks to redo all or specific pages.
 
-5. **Generate with the coloring-book-maker skill**, following all its rules (character refs, anti-twin details, drawing file-name matching, `--quality low` unless the user asked for medium/high):
+5. **Generate with the coloring-book-maker skill**, following all its rules (character refs, anti-twin details, drawing file-name matching, `--quality low` unless the user asked for medium/high, cost savings from its step 5):
+   - Pass `--skip-existing` for every image except the ones the user asked to redo, so reruns only pay for what is missing or redone.
    - Cover: `<book>/print_pages/cover_front.png`, with the title `Adam’s Colorful Life` and the subtitle from the `Subtitle:` line of `story.txt`.
    - Pages: `<book>/print_pages/page_01.png` … `page_<PP>.png` (two-digit, one per story page, 1 to P), each with `--caption` set to that page's exact text from `story.txt`.
    - The pages are independent: if one fails, retry it once, then carry on and report it at the end.
 
-6. **Quality check** (coloring-book-maker step 8): look at every generated image. Regenerate any page that fails (wrong title spelling, characters that look like twins, gray shading, cropped caption).
+6. **Quality check** (coloring-book-maker step 8): look at every generated image. Regenerate (without `--skip-existing`) only a page that clearly fails: wrong title spelling, characters that look like twins, missing story elements, broken lines, cropped caption. At most one retry per page, then report it instead of spending more. Gray shading is not a failure: the script removes it.
 
 7. **Build the PDFs:**
    ```

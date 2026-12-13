@@ -13,7 +13,7 @@ description: Approves the reviewed draft (story_notes/draft_story.txt) by moving
    - If `<folder>/story.txt` is empty or missing, move `story_notes/draft_story.txt` to `<folder>/story.txt`.
    - If it already has content, show the user both versions and ask before overwriting.
 
-4. **Archive the notes:** move the remaining files from `story_notes/` into `<folder>/story_notes/`, so the source notes stay with their book and `story_notes/` is empty for the next one. Keep the `story_notes/` folder itself (with its `.gitkeep`).
+4. **Archive the notes:** create `<folder>/story_notes/` and move the remaining files from `story_notes/` into it, so the source notes stay with their book and `story_notes/` is empty for the next one. Keep the `story_notes/` folder itself (with its `.gitkeep`).
 
 5. **Raise the version:** run `python .claude/skills/create-template/book_version.py bump`, which sets the root `version.info` to `Latest_Book_Version = <next>`.
 

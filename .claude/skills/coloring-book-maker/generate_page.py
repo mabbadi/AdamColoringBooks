@@ -21,6 +21,27 @@ def load_env_file():
             if value and not os.environ.get(key.strip()):
                 os.environ[key.strip()] = value
 
+REF_MAX_SIDE = 768        # reference pictures are shrunk to this before upload (fewer input tokens)
+PAGE_UPSCALE = 2          # interior art is enlarged locally (1024 -> 2048 px) for sharper print
+BW_THRESHOLD = 170        # pixels darker than this become black, the rest pure white
+
+def load_ref(path):
+    """Shrink a reference picture in memory so the API receives fewer pixels."""
+    img = Image.open(path)
+    img = img.convert("RGBA" if img.mode in ("RGBA", "LA", "P") else "RGB")
+    img.thumbnail((REF_MAX_SIDE, REF_MAX_SIDE), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    name = os.path.splitext(os.path.basename(path))[0] + ".png"
+    return (name, buf.getvalue(), "image/png")
+
+def clean_line_art(img):
+    """Enlarge interior art and force pure black & white: no gray shading, crisp print lines."""
+    gray = img.convert("L")
+    gray = gray.resize((gray.width * PAGE_UPSCALE, gray.height * PAGE_UPSCALE), Image.Resampling.LANCZOS)
+    bw = gray.point(lambda v: 0 if v < BW_THRESHOLD else 255)
+    return bw.convert("RGB")
+
 def get_storybook_font(size):
     # Tries common clean rounded/storybook fonts on Mac & Windows, falls back to default
     font_candidates = [
@@ -82,9 +103,17 @@ def main():
     parser.add_argument("--model", default="gpt-image-2", help="OpenAI image model (e.g., gpt-image-2, gpt-image-2.5-flare, gpt-image-2.6-flare)")
     parser.add_argument("--quality", default="low", choices=["low", "medium", "high"], help="Image quality tier (low=~$0.006, medium=~$0.053, high=~$0.211)")
     parser.add_argument("--refs", nargs="*", default=[], help="Reference image paths from characters/ and kid_drawings/")
-    parser.add_argument("--size", default="1024x1536", choices=["1024x1024", "1024x1536", "1536x1024"], help="Image dimensions")
+    parser.add_argument("--size", default=None, choices=["1024x1024", "1024x1536", "1536x1024"], help="Image dimensions (default: 1024x1024 for pages, 1024x1536 for the cover)")
+    parser.add_argument("--skip-existing", action="store_true", help="Do nothing (no API call) if --output already exists")
 
     args = parser.parse_args()
+    if args.size is None:
+        # Square art + caption footer fits an 8.5x11 page well and costs less than portrait
+        args.size = "1024x1536" if args.mode == "cover" else "1024x1024"
+
+    if args.skip_existing and os.path.exists(args.output):
+        print(f"Skipped (already exists): {args.output}")
+        return
 
     load_env_file()
     if not os.environ.get("OPENAI_API_KEY"):
@@ -109,18 +138,13 @@ def main():
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
 
     if args.refs:
-        image_files = [open(path, "rb") for path in args.refs]
-        try:
-            result = client.images.edit(
-                model=args.model,
-                image=image_files,
-                prompt=full_prompt,
-                size=args.size,
-                quality=args.quality
-            )
-        finally:
-            for f in image_files:
-                f.close()
+        result = client.images.edit(
+            model=args.model,
+            image=[load_ref(path) for path in args.refs],
+            prompt=full_prompt,
+            size=args.size,
+            quality=args.quality
+        )
     else:
         result = client.images.generate(
             model=args.model,
@@ -131,6 +155,9 @@ def main():
 
     image_bytes = base64.b64decode(result.data[0].b64_json)
     img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+
+    if args.mode == "page":
+        img = clean_line_art(img)
 
     # Add crisp parent-readable story caption at the bottom of interior pages
     if args.mode == "page" and args.caption.strip():

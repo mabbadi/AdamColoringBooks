@@ -6,7 +6,7 @@ Turns Adam's real weeks (family notes + his own drawings) into printable colorin
 
 ```
 characters/             Reference pictures + character_bible.md (names, looks, outfits)
-story_notes/            Inbox: write rough notes about Adam's week here
+story_notes/notes.txt   Inbox: write rough notes about Adam's week here (free format; file made by /create-template)
 version.info            Latest_Book_Version = N  (newest book with an approved story)
 book_<N>/               One folder per book; N is its version (book_1, book_2…)
   story.txt             The approved story (Book Title, Subtitle, Page 1…)
@@ -22,20 +22,20 @@ Skills are reusable instructions for Claude Code, stored in `.claude/skills/<nam
 
 | Skill | What it does |
 |---|---|
-| `/create-template` | Creates the empty folder `book_<latest+1>` for the next book. Optional: approve-story does it too. |
-| `/draft-story` | Reads `story_notes/` and writes `story_notes/draft_story.txt` for you to review. |
+| `/create-template` | Creates the empty folder `book_<latest+1>` for the next book and an empty notes file, `story_notes/notes.txt`. Optional: approve-story does it too. |
+| `/draft-story` | Reads `story_notes/` and writes a 10+ page draft, `story_notes/draft_story.txt`, for you to review. |
 | `/approve-story` | Moves the draft into the next book folder as `story.txt`, archives the notes, and raises `Latest_Book_Version`. |
 | `/generate-book` | Builds the latest approved book (`book_<Latest_Book_Version>`): cover, one page per story page (any number), and both PDFs. Add e.g. "book 3" or "high quality" to override. |
 | `/coloring-book-maker` | The illustration rules and scripts `/generate-book` uses; you rarely call it directly. |
 
 ## Making a new book
 
-1. Write notes about Adam's week in `story_notes/` (any `.txt`, bullet points are fine).
+1. `/create-template` (optional) → makes the next `book_<N>` and `story_notes/notes.txt`. Write your notes there in any format.
 2. `/draft-story` → review and edit `story_notes/draft_story.txt` (or ask Claude for changes).
 3. `/approve-story` → the story lands in e.g. `book_2/story.txt`.
 4. Drop Adam's drawings into that book's `kid_drawings/`. Name them by what they show so they get matched to the right page.
 5. `/generate-book` → cover, pages and PDFs in that book folder. Image generation needs your OpenAI key in `.env` at the repo root (`OPENAI_API_KEY=sk-...`; copy `.env.example` if `.env` is missing). `.env` is git-ignored, so the key is never committed.
-   Pages use `--quality low` (cheap drafts) unless you ask for medium/high for the final print.
+   Images use low quality (cheapest) unless you ask for medium/high. Pages are square, cleaned to pure black & white and enlarged locally for crisp print, and rerunning `/generate-book` only generates missing pages (ask to "redo page 7" to replace one).
 
 ## Requirements
 
